@@ -61,17 +61,25 @@ def looks_asleep(page) -> bool:
     return False
 
 
+APP_MARKERS = ("oami", "supplier")  # 앱 본문에만 나오는 문구(소문자 비교)
+
+
 def app_body_ready(page) -> bool:
-    """앱 본문 컨테이너가 iframe 안에 그려졌는지 확인한다."""
+    """앱 본문 컨테이너가 그려지고 앱 내용까지 나왔는지 확인한다."""
     for frame in list(page.frames):
         try:
             frame.wait_for_selector(
                 '[data-testid="stAppViewContainer"], [data-testid="stApp"]',
                 timeout=3_000,
             )
-            return True
         except Exception:
             continue
+        try:
+            text = frame.inner_text("body", timeout=2_000).lower()
+        except Exception:
+            text = ""
+        if any(marker in text for marker in APP_MARKERS):
+            return True
     return False
 
 
